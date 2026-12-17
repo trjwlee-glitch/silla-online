@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore { match /databases/{database}/documents {
+ match /rooms/{room}/members/{uid} {
+ allow read: if request.auth != null && exists(/databases/$(database)/documents/rooms/$(room)/members/$(request.auth.uid));
+ allow create, update: if request.auth != null && request.auth.uid == uid && exists(/databases/$(database)/documents/rooms/$(room)) && request.resource.data.keys().hasOnly(['name','done','read','missions']) && request.resource.data.name is string && request.resource.data.name.size() <= 20 && request.resource.data.done is int && request.resource.data.done >= 0 && request.resource.data.done <= 7 && request.resource.data.read is int && request.resource.data.read >= 0 && request.resource.data.read <= 7 && request.resource.data.missions is int && request.resource.data.missions >= 0 && request.resource.data.missions <= 49;
+ }
+}}
